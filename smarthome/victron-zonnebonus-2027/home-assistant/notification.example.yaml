@@ -1,0 +1,25 @@
+# Voorbeeld, niet rechtstreeks deployen. Vervang lokaal de webhook-ID en
+# beide notify-entities. Gebruik een willekeurige, geheime webhook-ID.
+# In YAML-bestanden kan de ID uit secrets.yaml komen; bij invoer via de
+# UI moet de echte waarde lokaal worden ingevuld, nooit in GitHub.
+alias: Victron Zonnebonus - storing en herstel (voorbeeld)
+triggers:
+  - trigger: webhook
+    webhook_id: !secret victron_zonnebonus_webhook_id
+    allowed_methods:
+      - POST
+    local_only: true
+conditions: []
+actions:
+  - action: notify.send_message
+    target:
+      entity_id:
+        - notify.example_recipient_one
+        - notify.example_recipient_two
+    data:
+      title: "{{ (trigger.json.title | default('Victron Zonnebonus', true) | string)[:80] }}"
+      message: "{{ (trigger.json.message | default('Onbekende storing', true) | string)[:500] }}"
+mode: queued
+max: 10
+# Laat Node-RED alleen vooraf gesaneerde tekst versturen; geen API-payload,
+# headers, tokens, netwerkadressen of persoonlijke informatie.
