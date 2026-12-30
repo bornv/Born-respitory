@@ -1,0 +1,383 @@
+[
+  {
+    "id": "c26df04a85484402",
+    "type": "tab",
+    "label": "Zonneplan • Zonnebonus 2027 (historische basis, UIT)",
+    "disabled": true,
+    "info": "Historische export van 30 december 2026 vóór latere praktijkaanpassingen. Niet productiegeschikt. Tab standaard uit, schrijfmodus en bonus standaard uit; zie README.md.",
+    "env": [
+      {
+        "name": "ZP_SITE_ID",
+        "value": "000000",
+        "type": "str"
+      },
+      {
+        "name": "ZP_LIVE",
+        "value": "false",
+        "type": "bool"
+      },
+      {
+        "name": "ZP_BONUS_ALLOWED",
+        "value": "false",
+        "type": "bool"
+      },
+      {
+        "name": "ZP_FEE",
+        "value": "0.0165",
+        "type": "num"
+      },
+      {
+        "name": "ZP_QUARTER_POLICY",
+        "value": "overlap",
+        "type": "str"
+      }
+    ]
+  },
+  {
+    "id": "434f1230530a42b8",
+    "type": "config-vrm-api",
+    "name": "Zonnebonus VRM (token invullen)"
+  },
+  {
+    "id": "4ab839ec94ab46bd",
+    "type": "comment",
+    "z": "c26df04a85484402",
+    "name": "HISTORISCHE BASIS • NIET LIVE ZETTEN",
+    "x": 390,
+    "y": 60,
+    "wires": [],
+    "info": "VEILIGHEIDSWAARSCHUWING: dit is de eerste opgeslagen generieke basis van 30 december 2026, niet de latere live export. Tab, live en bonus staan uit. Alleen offline beoordelen. Activeer niet voordat de open punten in README.md zijn opgelost en getest. De oorspronkelijke installatie-uitleg hieronder is historisch en geen huidige aanbeveling.\n\n1. Installeer/gebruik victron-vrm-api (de node vrm-api; voorbeeld 0.4.3). Gebruik niet de oude lokale DESS planner.\n2. Config VRM-token via het potloodje bij VRM in een VRM-node. Vul ZP_SITE_ID eenmalig in tab-eigenschappen > Environment Variables (nummer in VRM URL). Alle drie VRM-nodes gebruiken diezelfde variabele. Controleer dat de waarde niet door openen/bewerken van de VRM-nodes wordt vervangen. Nooit token in debug of function-code.\n3. Deploy. Druk Voorbeeld 1 jan: geheel offline, geen API. Druk Controle VRM: alleen GET zolang ZP_LIVE=false of het geen 2027 is. In live-modus is dit ook een handmatige uitvoering. Zie Debug.\n4. Maak screenshots/back-up van VRM verkoopformules; stel 2027 in VRM in. Vanaf 1 jan 2027: open tab-eigenschappen > Environment Variables, zet ZP_LIVE op true. Deploy. Dagelijkse update bij eerste tick; geen wijzigingen aan inkoop, SoC, EV, netlimieten of ESS-modus. Negatieve prijzen in VRM handmatig toestaan.\n5. ZP_FEE standaard 0.0165 excl btw volgens Zonneplan; alleen aanpassen als jouw contract dit bevestigt. ZP_BONUS_ALLOWED op false als bonus niet geldt of 7500 kWh-grens bereikt is (handmatige instelling; geen automatische teller). ZP_QUARTER_POLICY overlap = begin/einde naar buiten afronden (derde-partij bron); full = alleen gehele zonkwartieren. Bonus geldt alleen bij positieve p+fee; eenvoudige lineaire formule is een benadering bij negatieve prijzen. Voor BYD-batterijexport bonus niet bevestigd.\n6. Stop: ZP_LIVE=false of tab uitschakelen; herstel verkoopformules in VRM (stoppen herstelt NIET automatisch). Laat maar één regelaar verkoopformules schrijven. Andere tariefinstellingen niet wijzigen.\n7. KNMI 2027 (52N 5E): exacte gepubliceerde dagtijden inclusief zomer/wintertijd; na 2027 blokkeert de flow writes en meldt dat nieuwe tabel nodig is. We gebruiken één herhalend dagschema; morgenplanning kan tot middernacht enkele minuten afwijken.\nBronnen: https://cdn.knmi.nl/system/downloads/files/000/000/081/original/tijden_van_zonopkomst_en_-ondergang_2027.pdf\nhttps://www.zonneplan.nl/energie/zonnebonus\nhttps://community.victronenergy.com/t/zonneplan-zonnebonus/62519\nhttps://github.com/dirkjanfaber/victron-vrm-api\n"
+  },
+  {
+    "id": "c59cdb95bd274277",
+    "type": "inject",
+    "z": "c26df04a85484402",
+    "name": "Elke 5 min + bij start",
+    "x": 180,
+    "y": 140,
+    "wires": [
+      [
+        "9115207c56b74b79"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 8,
+    "topic": "auto",
+    "payload": "",
+    "payloadType": "date"
+  },
+  {
+    "id": "c115ac5cb2474154",
+    "type": "inject",
+    "z": "c26df04a85484402",
+    "name": "Voorbeeld 1 jan 2027",
+    "x": 180,
+    "y": 190,
+    "wires": [
+      [
+        "9115207c56b74b79"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 8,
+    "topic": "preview",
+    "payload": "",
+    "payloadType": "date"
+  },
+  {
+    "id": "6354e20b24bd4416",
+    "type": "inject",
+    "z": "c26df04a85484402",
+    "name": "Controle / nu uitvoeren",
+    "x": 190,
+    "y": 240,
+    "wires": [
+      [
+        "9115207c56b74b79"
+      ]
+    ],
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 8,
+    "topic": "manual",
+    "payload": "",
+    "payloadType": "date"
+  },
+  {
+    "id": "9115207c56b74b79",
+    "type": "function",
+    "z": "c26df04a85484402",
+    "name": "Bereken KNMI-dag + schrijfpoort",
+    "x": 470,
+    "y": 180,
+    "wires": [
+      [
+        "d44ce530946f4b4f"
+      ],
+      [
+        "24ca3721ebd1436d"
+      ]
+    ],
+    "func": "// KNMI 52N 5E, 2027: officiële lokale tijden (HHMMHHMM).\nconst dates = {\"01-01\":\"08481639\",\"02-01\":\"08201727\",\"03-01\":\"07261819\",\"04-01\":\"07162013\",\"05-01\":\"06112104\",\"06-01\":\"05262150\",\"07-01\":\"05242203\",\"08-01\":\"06012130\",\"09-01\":\"06512028\",\"10-01\":\"07401918\",\"11-01\":\"07341712\",\"12-01\":\"08251632\",\"01-02\":\"08481640\",\"02-02\":\"08191729\",\"03-02\":\"07241821\",\"04-02\":\"07132015\",\"05-02\":\"06092106\",\"06-02\":\"05252151\",\"07-02\":\"05252203\",\"08-02\":\"06032129\",\"09-02\":\"06532026\",\"10-02\":\"07421916\",\"11-02\":\"07361710\",\"12-02\":\"08271632\",\"01-03\":\"08481641\",\"02-03\":\"08171731\",\"03-03\":\"07221823\",\"04-03\":\"07112017\",\"05-03\":\"06072108\",\"06-03\":\"05252152\",\"07-03\":\"05262202\",\"08-03\":\"06042127\",\"09-03\":\"06552023\",\"10-03\":\"07441914\",\"11-03\":\"07381708\",\"12-03\":\"08281631\",\"01-04\":\"08481642\",\"02-04\":\"08151733\",\"03-04\":\"07201825\",\"04-04\":\"07092018\",\"05-04\":\"06052109\",\"06-04\":\"05242153\",\"07-04\":\"05262202\",\"08-04\":\"06062125\",\"09-04\":\"06562021\",\"10-04\":\"07451911\",\"11-04\":\"07401707\",\"12-04\":\"08291631\",\"01-05\":\"08471644\",\"02-05\":\"08141735\",\"03-05\":\"07181826\",\"04-05\":\"07062020\",\"05-05\":\"06032111\",\"06-05\":\"05232154\",\"07-05\":\"05272201\",\"08-05\":\"06082123\",\"09-05\":\"06582019\",\"10-05\":\"07471909\",\"11-05\":\"07421705\",\"12-05\":\"08311630\",\"01-06\":\"08471645\",\"02-06\":\"08121737\",\"03-06\":\"07151828\",\"04-06\":\"07042022\",\"05-06\":\"06022113\",\"06-06\":\"05232155\",\"07-06\":\"05282201\",\"08-06\":\"06092122\",\"09-06\":\"06592016\",\"10-06\":\"07491907\",\"11-06\":\"07431703\",\"12-06\":\"08321630\",\"01-07\":\"08471646\",\"02-07\":\"08101739\",\"03-07\":\"07131830\",\"04-07\":\"07022024\",\"05-07\":\"06002114\",\"06-07\":\"05222156\",\"07-07\":\"05292200\",\"08-07\":\"06112120\",\"09-07\":\"07012014\",\"10-07\":\"07501904\",\"11-07\":\"07451702\",\"12-07\":\"08331629\",\"01-08\":\"08461647\",\"02-08\":\"08091740\",\"03-08\":\"07111832\",\"04-08\":\"07002025\",\"05-08\":\"05582116\",\"06-08\":\"05222157\",\"07-08\":\"05302200\",\"08-08\":\"06122118\",\"09-08\":\"07032012\",\"10-08\":\"07521902\",\"11-08\":\"07471700\",\"12-08\":\"08341629\",\"01-09\":\"08461649\",\"02-09\":\"08071742\",\"03-09\":\"07091833\",\"04-09\":\"06572027\",\"05-09\":\"05562118\",\"06-09\":\"05212158\",\"07-09\":\"05312159\",\"08-09\":\"06142116\",\"09-09\":\"07042009\",\"10-09\":\"07541900\",\"11-09\":\"07491658\",\"12-09\":\"08351629\",\"01-10\":\"08451650\",\"02-10\":\"08051744\",\"03-10\":\"07061835\",\"04-10\":\"06552029\",\"05-10\":\"05552119\",\"06-10\":\"05212158\",\"07-10\":\"05322158\",\"08-10\":\"06152114\",\"09-10\":\"07062007\",\"10-10\":\"07561858\",\"11-10\":\"07501657\",\"12-10\":\"08371629\",\"01-11\":\"08441652\",\"02-11\":\"08031746\",\"03-11\":\"07041837\",\"04-11\":\"06532030\",\"05-11\":\"05532121\",\"06-11\":\"05202159\",\"07-11\":\"05332157\",\"08-11\":\"06172112\",\"09-11\":\"07082005\",\"10-11\":\"07571855\",\"11-11\":\"07521655\",\"12-11\":\"08381628\",\"01-12\":\"08441653\",\"02-12\":\"08011748\",\"03-12\":\"07021839\",\"04-12\":\"06512032\",\"05-12\":\"05512122\",\"06-12\":\"05202200\",\"07-12\":\"05342156\",\"08-12\":\"06192110\",\"09-12\":\"07092003\",\"10-12\":\"07591853\",\"11-12\":\"07541654\",\"12-12\":\"08391628\",\"01-13\":\"08431655\",\"02-13\":\"07591750\",\"03-13\":\"07001840\",\"04-13\":\"06492034\",\"05-13\":\"05502124\",\"06-13\":\"05202200\",\"07-13\":\"05352156\",\"08-13\":\"06202108\",\"09-13\":\"07112000\",\"10-13\":\"08011851\",\"11-13\":\"07561652\",\"12-13\":\"08401628\",\"01-14\":\"08421656\",\"02-14\":\"07581752\",\"03-14\":\"06571842\",\"04-14\":\"06462036\",\"05-14\":\"05482126\",\"06-14\":\"05202201\",\"07-14\":\"05362155\",\"08-14\":\"06222106\",\"09-14\":\"07121958\",\"10-14\":\"08021849\",\"11-14\":\"07581651\",\"12-14\":\"08411628\",\"01-15\":\"08411658\",\"02-15\":\"07561753\",\"03-15\":\"06551844\",\"04-15\":\"06442037\",\"05-15\":\"05472127\",\"06-15\":\"05202202\",\"07-15\":\"05382154\",\"08-15\":\"06242104\",\"09-15\":\"07141956\",\"10-15\":\"08041847\",\"11-15\":\"07591649\",\"12-15\":\"08411628\",\"01-16\":\"08401659\",\"02-16\":\"07541755\",\"03-16\":\"06531846\",\"04-16\":\"06422039\",\"05-16\":\"05452129\",\"06-16\":\"05192202\",\"07-16\":\"05392153\",\"08-16\":\"06252102\",\"09-16\":\"07161953\",\"10-16\":\"08061844\",\"11-16\":\"08011648\",\"12-16\":\"08421629\",\"01-17\":\"08401701\",\"02-17\":\"07521757\",\"03-17\":\"06501847\",\"04-17\":\"06402041\",\"05-17\":\"05442130\",\"06-17\":\"05192203\",\"07-17\":\"05402151\",\"08-17\":\"06272100\",\"09-17\":\"07171951\",\"10-17\":\"08081842\",\"11-17\":\"08031647\",\"12-17\":\"08431629\",\"01-18\":\"08391703\",\"02-18\":\"07501759\",\"03-18\":\"06481849\",\"04-18\":\"06382042\",\"05-18\":\"05422132\",\"06-18\":\"05192203\",\"07-18\":\"05412150\",\"08-18\":\"06282058\",\"09-18\":\"07191949\",\"10-18\":\"08091840\",\"11-18\":\"08041645\",\"12-18\":\"08441629\",\"01-19\":\"08381704\",\"02-19\":\"07481801\",\"03-19\":\"06461851\",\"04-19\":\"06352044\",\"05-19\":\"05412133\",\"06-19\":\"05192203\",\"07-19\":\"05432149\",\"08-19\":\"06302056\",\"09-19\":\"07211946\",\"10-19\":\"08111838\",\"11-19\":\"08061644\",\"12-19\":\"08441629\",\"01-20\":\"08361706\",\"02-20\":\"07461803\",\"03-20\":\"06431853\",\"04-20\":\"06332046\",\"05-20\":\"05392135\",\"06-20\":\"05202204\",\"07-20\":\"05442148\",\"08-20\":\"06322054\",\"09-20\":\"07221944\",\"10-20\":\"08131836\",\"11-20\":\"08081643\",\"12-20\":\"08451630\",\"01-21\":\"08351708\",\"02-21\":\"07441805\",\"03-21\":\"06411854\",\"04-21\":\"06312047\",\"05-21\":\"05382136\",\"06-21\":\"05202204\",\"07-21\":\"05452147\",\"08-21\":\"06332052\",\"09-21\":\"07241941\",\"10-21\":\"08151834\",\"11-21\":\"08101642\",\"12-21\":\"08461630\",\"01-22\":\"08341709\",\"02-22\":\"07411806\",\"03-22\":\"06391856\",\"04-22\":\"06292049\",\"05-22\":\"05372137\",\"06-22\":\"05202204\",\"07-22\":\"05472145\",\"08-22\":\"06352050\",\"09-22\":\"07251939\",\"10-22\":\"08161832\",\"11-22\":\"08111640\",\"12-22\":\"08461631\",\"01-23\":\"08331711\",\"02-23\":\"07391808\",\"03-23\":\"06361858\",\"04-23\":\"06272051\",\"05-23\":\"05362139\",\"06-23\":\"05202204\",\"07-23\":\"05482144\",\"08-23\":\"06372048\",\"09-23\":\"07271937\",\"10-23\":\"08181830\",\"11-23\":\"08131639\",\"12-23\":\"08471631\",\"01-24\":\"08321713\",\"02-24\":\"07371810\",\"03-24\":\"06341900\",\"04-24\":\"06252053\",\"05-24\":\"05342140\",\"06-24\":\"05212204\",\"07-24\":\"05502143\",\"08-24\":\"06382046\",\"09-24\":\"07291934\",\"10-24\":\"08201828\",\"11-24\":\"08141638\",\"12-24\":\"08471632\",\"01-25\":\"08301715\",\"02-25\":\"07351812\",\"03-25\":\"06321901\",\"04-25\":\"06232054\",\"05-25\":\"05332141\",\"06-25\":\"05212204\",\"07-25\":\"05512141\",\"08-25\":\"06402043\",\"09-25\":\"07301932\",\"10-25\":\"08221826\",\"11-25\":\"08161637\",\"12-25\":\"08471633\",\"01-26\":\"08291716\",\"02-26\":\"07331814\",\"03-26\":\"06301903\",\"04-26\":\"06212056\",\"05-26\":\"05322143\",\"06-26\":\"05212204\",\"07-26\":\"05522140\",\"08-26\":\"06412041\",\"09-26\":\"07321930\",\"10-26\":\"08231824\",\"11-26\":\"08181636\",\"12-26\":\"08481633\",\"01-27\":\"08281718\",\"02-27\":\"07311815\",\"03-27\":\"06271905\",\"04-27\":\"06192058\",\"05-27\":\"05312144\",\"06-27\":\"05222204\",\"07-27\":\"05542138\",\"08-27\":\"06432039\",\"09-27\":\"07341927\",\"10-27\":\"08251822\",\"11-27\":\"08191635\",\"12-27\":\"08481634\",\"01-28\":\"08261720\",\"02-28\":\"07291817\",\"03-28\":\"07252006\",\"04-28\":\"06172059\",\"05-28\":\"05302145\",\"06-28\":\"05222204\",\"07-28\":\"05552137\",\"08-28\":\"06452037\",\"09-28\":\"07351925\",\"10-28\":\"08271820\",\"11-28\":\"08211635\",\"12-28\":\"08481635\",\"01-29\":\"08251722\",\"03-29\":\"07232008\",\"04-29\":\"06152101\",\"05-29\":\"05292147\",\"06-29\":\"05232204\",\"07-29\":\"05572135\",\"08-29\":\"06462035\",\"09-29\":\"07371923\",\"10-29\":\"08291818\",\"11-29\":\"08221634\",\"12-29\":\"08481636\",\"01-30\":\"08231724\",\"03-30\":\"07202010\",\"04-30\":\"06132103\",\"05-30\":\"05282148\",\"06-30\":\"05242203\",\"07-30\":\"05582134\",\"08-30\":\"06482032\",\"09-30\":\"07391920\",\"10-30\":\"08311816\",\"11-30\":\"08241633\",\"12-30\":\"08481637\",\"01-31\":\"08221725\",\"03-31\":\"07182012\",\"05-31\":\"05272149\",\"07-31\":\"06002132\",\"08-31\":\"06502030\",\"10-31\":\"07321714\",\"12-31\":\"08481638\"};\nconst local = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'});\nconst parts = Object.fromEntries(local.formatToParts(new Date()).map(x=>[x.type,x.value]));\nconst today = parts.year+'-'+parts.month+'-'+parts.day;\nconst preview = msg.topic==='preview', manual = msg.topic==='manual';\nconst live = env.get('ZP_LIVE')===true || env.get('ZP_LIVE')==='true';\nconst bonus = !(env.get('ZP_BONUS_ALLOWED')===false || env.get('ZP_BONUS_ALLOWED')==='false');\nconst fee = Number(env.get('ZP_FEE'));\nconst policy = String(env.get('ZP_QUARTER_POLICY') || 'overlap');\nconst status = (state,detail)=>({payload:{status:state,detail,date:today}});\nif(!Number.isFinite(fee)||fee<0||fee>0.1||!['overlap','full'].includes(policy)){\n    node.status({fill:'red',shape:'ring',text:'Ongeldige tab-instellingen'});\n    return [null,status('FOUT','Controleer ZP_FEE en ZP_QUARTER_POLICY')];\n}\nconst is2027 = today.startsWith('2027-');\nconst date = preview || !is2027 ? '2027-01-01' : today;\nconst raw = dates[date.slice(5)];\nif(!raw || !/^\\d{8}$/.test(raw)) return [null,status('FOUT','Geen geldige KNMI-datums')];\nconst minute = s=>60*Number(s.slice(0,2))+Number(s.slice(2,4));\nconst rise=minute(raw.slice(0,4)), set=minute(raw.slice(4,8));\nconst start=15*(policy==='full'?Math.ceil(rise/15):Math.floor(rise/15));\nconst end=15*(policy==='full'?Math.floor(set/15):Math.ceil(set/15));\nif(!(rise>0 && set<1440 && start>0 && end<1440 && start<end)) return [null,status('FOUT','Ongeldige tijdvakken')];\nconst hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');\nconst formula='(p+'+fee.toFixed(5).replace(/0+$/,'').replace(/\\.$/,'')+')*1.10';\nconst schedule=[{days:[0,1,2,3,4,5,6],schedule:bonus?[\n    {from:'00:00',to:hm(start),formula:'p'},\n    {from:hm(start),to:hm(end),formula},\n    {from:hm(end),to:'00:00',formula:'p'}\n]:[{from:'00:00',to:'00:00',formula:'p'}]}];\nconst detail={datum:date,knmiZonopkomst:hm(rise),knmiZonsondergang:hm(set),bonusStart:bonus?hm(start):null,bonusEindeExclusief:bonus?hm(end):null,formule:bonus?formula:'p',schedule,policy,live};\nconst desired = JSON.stringify(schedule);\nconst marker = today+'|'+desired;\nconst report = (state,extra={})=>({payload:{status:state,...detail,...extra}});\nif(preview){ node.status({fill:'blue',shape:'dot',text:'Voorbeeld • geen API'});return [null,report('VOORBEELD')]; }\nif(!manual && !is2027){\n    const key='outside:'+today;\n    if(flow.get('zpNotice')===key)return null;\n    flow.set('zpNotice',key);\n    node.status({fill:'yellow',shape:'ring',text:'Wacht op 2027 / tabel verlopen'});\n    return [null,report('GEEN SCHRIJFTOEGANG',{reden:'Alleen kalenderjaar 2027.'})];\n}\nif(!manual && !live){\n    if(flow.get('zpNotice')===marker)return null;\n    flow.set('zpNotice',marker);\n    node.status({fill:'blue',shape:'ring',text:'Teststand • geen API'});\n    return [null,report('TESTSTAND')];\n}\nif(!manual && flow.get('zpVerified')===marker)return null;\nconst siteId = String(env.get('ZP_SITE_ID')||'');\nif(!/^\\d+$/.test(siteId)||Number(siteId)<=0){node.status({fill:'red',shape:'ring',text:'Vul ZP_SITE_ID in'});return [null,report('CONFIGURATIE NODIG',{reden:'Vul het VRM-installatie-ID in.'})];}\nconst pending=flow.get('zpPending');\nif(pending && Date.now()-pending.at<600000){\n    if(manual)return [null,report('BEZIG',{reden:'Wacht op de eerdere VRM-aanvraag.'})];\n    return null;\n}\nif(pending){\n    // A previous request may have timed out after applying. Stop and require a manual read before retrying.\n    flow.set('zpHalted',true);flow.set('zpPending',null);\n}\nif(!manual && flow.get('zpHalted')){node.status({fill:'red',shape:'ring',text:'Gefaald • handmatige controle'});return null;}\nif(manual){flow.set('zpHalted',false);}\nconst request={at:Date.now(),date:today,marker,desired,schedule,detail,allow:live&&is2027,siteIdExpected:siteId,stage:'read'};\nflow.set('zpPending',request);\nnode.status({fill:'blue',shape:'dot',text:'VRM uitlezen'});\nreturn [{payload:Date.now()},report(request.allow?'LEES VOOR UPDATE':'ALLEEN LEZEN')];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "d44ce530946f4b4f",
+    "type": "vrm-api",
+    "z": "c26df04a85484402",
+    "name": "VRM 1 • Lees instellingen",
+    "x": 790,
+    "y": 140,
+    "wires": [
+      [
+        "e1452a1347db40fd"
+      ]
+    ],
+    "vrm": "434f1230530a42b8",
+    "api_type": "installations",
+    "idUser": "",
+    "idSite": "${ZP_SITE_ID}",
+    "installations": "dynamic-ess-settings",
+    "attribute": "",
+    "stats_interval": "",
+    "show_instance": false,
+    "stats_start": "",
+    "stats_end": "",
+    "use_utc": false,
+    "gps_start": "",
+    "gps_end": "",
+    "widgets": "",
+    "instance": "",
+    "store_in_global_context": false,
+    "verbose": false,
+    "transform_price_schedule": false,
+    "outputs": 1
+  },
+  {
+    "id": "e1452a1347db40fd",
+    "type": "function",
+    "z": "c26df04a85484402",
+    "name": "Controleer & wijzig ALLEEN verkoop",
+    "x": 1110,
+    "y": 140,
+    "wires": [
+      [
+        "8caa1b4b576c4c5b"
+      ],
+      [
+        "24ca3721ebd1436d"
+      ]
+    ],
+    "func": "// GET may return settings directly, or in one of the documented envelope layouts.\nconst q=flow.get('zpPending');\nif(!q || q.stage!=='read') return null;\nfunction fail(reason){\n    flow.set('zpPending',null);flow.set('zpHalted',true);\n    node.status({fill:'red',shape:'ring',text:reason});\n    return [null,{payload:{status:'GESTOPT',reden:reason}}];\n}\nfunction extract(p){\n    if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){return null;}}\n    if(!p||typeof p!=='object'||p.success===false)return null;\n    const c=p.data?.dynamicEssSettings ?? p.dynamicEssSettings ?? p.data ?? p;\n    return c && typeof c==='object' && Object.prototype.hasOwnProperty.call(c,'sellPriceFormulaSchedule')?c:null;\n}\nfunction canonical(v){\n    try{\n        const a=typeof v==='string'?JSON.parse(v):v;\n        return Array.isArray(a)?JSON.stringify(a.map(x=>({days:[...x.days].sort((a,b)=>a-b),schedule:x.schedule.map(y=>({from:y.from,to:y.to,formula:String(y.formula).replace(/\\s+/g,'')}))}))):null;\n    }catch(e){return null;}\n}\nconst s=extract(msg.payload);\nif(!s)return fail('GET: instellingen ontbreken / API-fout');\nif(!s.idSite||Number(s.idSite)!==Number(q.siteIdExpected))return fail('Onverwacht VRM installatie-ID');\nif(Number(s.sellPriceType)!==1)return fail('Verkoopprijs is niet dynamisch');\nif(typeof s.sellEnergyProviderName!=='string'||!s.sellEnergyProviderName.toLowerCase().includes('zonneplan'))return fail('Leverancier is niet bevestigd als Zonneplan');\nif(Number(s.sellPriceSamplingRate)!==15)return fail('Verkoopinterval is niet 15 minuten');\nconst state={datum:q.date,siteId:s.idSite??null, huidigeVerkoop:canonical(s.sellPriceFormulaSchedule), gewensteVerkoop:q.schedule, negatievePrijsAfkappen:s.sellPriceClampNegativeToZero, greenMode:s.isGreenModeOn};\nif(!q.allow){\n    flow.set('zpPending',null);node.status({fill:'blue',shape:'dot',text:'GET OK • alleen lezen'});\n    return [null,{payload:{status:'CONTROLE OK - NIETS GEWIJZIGD',...state}}];\n}\nconst current=canonical(s.sellPriceFormulaSchedule), desired=canonical(q.desired);\nif(!desired)return fail('Intern schema ongeldig');\nif(current===desired){\n    flow.set('zpVerified',q.marker);flow.set('zpPending',null);\n    node.status({fill:'green',shape:'dot',text:'Schema al correct'});\n    return [null,{payload:{status:'AL CORRECT',...state}}];\n}\n// Renew date guard and prohibit changes when import is still test mode.\nconst n=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());\nconst d=Object.fromEntries(n.map(x=>[x.type,x.value]));\nif(d.year+'-'+d.month+'-'+d.day!==q.date)return fail('Datum gewijzigd tijdens aanvraag');\nif(!(env.get('ZP_LIVE')===true||env.get('ZP_LIVE')==='true'))return fail('Live niet actief');\nif(s.sellPriceClampNegativeToZero===true||s.sellPriceClampNegativeToZero===1)return fail('Sta negatieve verkoopprijzen eerst toe in VRM');\nq.stage='patch';q.siteId=s.idSite??null;flow.set('zpPending',q);\n// Single approved field. No other tariff or hardware settings.\nreturn [{payload:{sellPriceFormulaSchedule:q.desired}},{payload:{status:'PATCH VERZOCHT',...state}}];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "8caa1b4b576c4c5b",
+    "type": "vrm-api",
+    "z": "c26df04a85484402",
+    "name": "VRM 2 • Patch DESS instellingen",
+    "x": 1450,
+    "y": 140,
+    "wires": [
+      [
+        "226e5d5edfe24fe8"
+      ]
+    ],
+    "vrm": "434f1230530a42b8",
+    "api_type": "installations",
+    "idUser": "",
+    "idSite": "${ZP_SITE_ID}",
+    "installations": "patch-dynamic-ess-settings",
+    "attribute": "",
+    "stats_interval": "",
+    "show_instance": false,
+    "stats_start": "",
+    "stats_end": "",
+    "use_utc": false,
+    "gps_start": "",
+    "gps_end": "",
+    "widgets": "",
+    "instance": "",
+    "store_in_global_context": false,
+    "verbose": false,
+    "transform_price_schedule": false,
+    "outputs": 1
+  },
+  {
+    "id": "226e5d5edfe24fe8",
+    "type": "function",
+    "z": "c26df04a85484402",
+    "name": "Controleer PATCH antwoord",
+    "x": 1770,
+    "y": 140,
+    "wires": [
+      [
+        "bd2cfe813c664147"
+      ],
+      [
+        "24ca3721ebd1436d"
+      ]
+    ],
+    "func": "const q=flow.get('zpPending');\nif(!q||q.stage!=='patch')return null;\nlet p=msg.payload;\nif(typeof p==='string'){try{p=JSON.parse(p);}catch(e){p=null;}}\nif(!p||p.success===false||p.error_code||p.errors||Number(msg.statusCode)>=400){\n    flow.set('zpPending',null);flow.set('zpHalted',true);\n    node.status({fill:'red',shape:'ring',text:'PATCH geweigerd'});\n    return [null,{payload:{status:'PATCH FOUT - gestopt',code:p?.error_code??null,velden:p?.errors?Object.keys(p.errors):[]}}];\n}\nq.stage='verify';flow.set('zpPending',q);\nnode.status({fill:'blue',shape:'dot',text:'PATCH verstuurd • lees terug'});\nreturn [{payload:Date.now()},{payload:{status:'PATCH RESPONSE - teruglezen',datum:q.date}}];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "bd2cfe813c664147",
+    "type": "vrm-api",
+    "z": "c26df04a85484402",
+    "name": "VRM 3 • Lees opnieuw",
+    "x": 2050,
+    "y": 140,
+    "wires": [
+      [
+        "9d78719c92fe4d28"
+      ]
+    ],
+    "vrm": "434f1230530a42b8",
+    "api_type": "installations",
+    "idUser": "",
+    "idSite": "${ZP_SITE_ID}",
+    "installations": "dynamic-ess-settings",
+    "attribute": "",
+    "stats_interval": "",
+    "show_instance": false,
+    "stats_start": "",
+    "stats_end": "",
+    "use_utc": false,
+    "gps_start": "",
+    "gps_end": "",
+    "widgets": "",
+    "instance": "",
+    "store_in_global_context": false,
+    "verbose": false,
+    "transform_price_schedule": false,
+    "outputs": 1
+  },
+  {
+    "id": "9d78719c92fe4d28",
+    "type": "function",
+    "z": "c26df04a85484402",
+    "name": "Vergelijk opgeslagen schema",
+    "func": "const q=flow.get('zpPending');\nif(!q||q.stage!=='verify')return null;\nfunction canonical(v){\n    try{\n        const a=typeof v==='string'?JSON.parse(v):v;\n        return Array.isArray(a)?JSON.stringify(a.map(x=>({days:[...x.days].sort((a,b)=>a-b),schedule:x.schedule.map(y=>({from:y.from,to:y.to,formula:String(y.formula).replace(/\\s+/g,'')}))}))):null;\n    }catch(e){return null;}\n}\nlet p=msg.payload;\nif(typeof p==='string'){try{p=JSON.parse(p);}catch(e){p=null;}}\nconst s=p?.data?.dynamicEssSettings??p?.dynamicEssSettings??p?.data??p;\nconst actual=canonical(s?.sellPriceFormulaSchedule);\nconst success=!!(p && p.success!==false && actual && actual===canonical(q.desired) && (q.siteId===null||Number(s?.idSite)===Number(q.siteId)));\nflow.set('zpPending',null);\nif(success){flow.set('zpVerified',q.marker);node.status({fill:'green',shape:'dot',text:'Gecontroleerd in VRM'});}\nelse{flow.set('zpHalted',true);node.status({fill:'red',shape:'ring',text:'Teruglezing wijkt af'});}\nreturn {payload:{status:success?'VERIFIED - VERKOOPSCHEMA OPGESLAGEN':'GESTOPT - TERUGLEZING WIJKT AF',datum:q.date,verwacht:q.schedule,gelezen:actual}};\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 2320,
+    "y": 140,
+    "wires": [
+      [
+        "24ca3721ebd1436d"
+      ]
+    ]
+  },
+  {
+    "id": "24ca3721ebd1436d",
+    "type": "debug",
+    "z": "c26df04a85484402",
+    "name": "Resultaat • Debug-tab",
+    "x": 1430,
+    "y": 340,
+    "wires": [],
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "8826301983034edd",
+    "type": "catch",
+    "z": "c26df04a85484402",
+    "name": "Vang alleen Zonnebonus-fouten",
+    "x": 650,
+    "y": 410,
+    "wires": [
+      [
+        "459e46912ec04043"
+      ]
+    ],
+    "scope": [
+      "9115207c56b74b79",
+      "d44ce530946f4b4f",
+      "e1452a1347db40fd",
+      "8caa1b4b576c4c5b",
+      "226e5d5edfe24fe8",
+      "bd2cfe813c664147",
+      "9d78719c92fe4d28"
+    ],
+    "uncaught": false
+  },
+  {
+    "id": "459e46912ec04043",
+    "type": "function",
+    "z": "c26df04a85484402",
+    "name": "Stop bij fout (geen automatische retry)",
+    "x": 1040,
+    "y": 410,
+    "wires": [
+      [
+        "24ca3721ebd1436d"
+      ]
+    ],
+    "func": "flow.set('zpPending',null);flow.set('zpHalted',true);node.status({fill:'red',shape:'ring',text:'VRM fout - handmatige controle'});return {payload:{status:'GESTOPT - FOUT',bron:msg.error?.source?.name||'onbekend',reden:'Controleer VRM-node en verbinding; geen andere instelling automatisch aangepast.'}};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  }
+]
