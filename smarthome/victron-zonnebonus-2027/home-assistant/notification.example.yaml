@@ -12,10 +12,16 @@ triggers:
 conditions: []
 actions:
   - action: notify.send_message
+    continue_on_error: true
     target:
-      entity_id:
-        - notify.example_recipient_one
-        - notify.example_recipient_two
+      entity_id: notify.example_recipient_one
+    data:
+      title: "{{ (trigger.json.title | default('Victron Zonnebonus', true) | string)[:80] }}"
+      message: "{{ (trigger.json.message | default('Onbekende storing', true) | string)[:500] }}"
+  - action: notify.send_message
+    continue_on_error: true
+    target:
+      entity_id: notify.example_recipient_two
     data:
       title: "{{ (trigger.json.title | default('Victron Zonnebonus', true) | string)[:80] }}"
       message: "{{ (trigger.json.message | default('Onbekende storing', true) | string)[:500] }}"
