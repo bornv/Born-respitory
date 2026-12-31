@@ -54,3 +54,17 @@ if(verlopen && Date.now()-verlopen.at>=600000){
 - Controleer de correlatie van late VRM-antwoorden met het oorspronkelijke verzoek. De basis controleert fase en andere velden maar heeft geen bewezen unieke requestcorrelatie; vertraagde antwoorden kunnen na een handmatige nieuwe aanvraag in dezelfde fase terechtkomen. Test dit vóór live gebruik.
 - Test dat uitgang 2 de fout veilig doorstuurt naar beide HA-ontvangers, inclusief eenmaligheid, lokale fallback, herstelmelding en geen volledige payload met installatiegegevens. De patch zelf levert geen HA-aflevering of herstelmelding.
 - Laat de regeling en automatische injectie uit zolang de actuele export, dagplanning en overige acceptatiepunten niet zijn geverifieerd. Zie [TESTS.md](../TESTS.md).
+
+## Aanvullende offline test — 31 december 2026
+
+De gemockte Function-nodes van de **historische voorbeeldexport** zijn in een geïsoleerde JavaScript-test uitgevoerd (geen netwerk/API, fictieve site en klok). Bij de aangeleverde timeoutwijziging zijn drie gevallen van vertraagde antwoorden apart getoetst:
+
+| Geval | Verwacht | Waargenomen |
+|---|---|---|
+| Vertraagd GET-antwoord nadat de aanvraag gestopt is, vóór een nieuwe aanvraag | Negeren | Geslaagd: geen uitvoer |
+| Vertraagd GET-antwoord na een nieuwe handmatige aanvraag, gesimuleerde livevlag | Negeren | Niet geslaagd: oude respons kan nieuwe PATCH-uitvoer veroorzaken |
+| Idem in testmodus | Negeren | Niet geslaagd: onterecht een controle-OK |
+
+De zeven eerdere mock-tests voor de eenmalige timeoutmelding blijven geldig, maar de volledige foutafhandeling is daarmee **niet** voldoende voor live gebruik. Verifieer in de actuele export of de response-nodes een unieke aanvraagidentificatie behouden in alle fasen (read, patch, verify). Registreer die per aanvraag; accepteer uitsluitend antwoorden bij de actieve ID én fase, binnen de toegestane termijn. Als de VRM-node die informatie niet betrouwbaar beschikbaar stelt, ontwerp eerst een aantoonbaar veilige afhandeling zonder overlappende aanvragen of automatische writes na een onbekend schrijfresultaat. Test een echt vers readback alleen met de eerder overeengekomen veilige voorwaarden; geen live activering op basis van deze mock.
+
+Test daarnaast herstel: de fout blijft zichtbaar zolang de actuele instellingen niet ondubbelzinnig zijn gecontroleerd, een oude respons mag geen herstelmelding veroorzaken, en beide notificatie-ontvangers krijgen hoogstens één storing en één bevestigd herstel per foutperiode. De actuele installatie of productie-export is niet beschikbaar geweest voor deze test.
