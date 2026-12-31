@@ -57,7 +57,7 @@ Historische flow: inject → bereken dag en schrijfpoort → GET Dynamic ESS-ins
 - `flows/2027-baseline.example.json`: eerste opgeslagen generieke Node-RED-export. De vijf Function-nodes en KNMI-data zijn inhoudelijk behouden. Voor publicatie tab uitgeschakeld, auto-injectie uitgezet, site-ID op 000000, live- en bonusvlag uit gezet en waarschuwingen toegevoegd. Niet de actuele live versie. Oude instructie in commentaar is historisch, niet een activeringsadvies.
 - `home-assistant/notification.example.yaml`: generiek lokaal notificatievoorbeeld met placeholders, twee ontvangers. Niet rechtstreeks deployen zonder lokale waarden en verificatie.
 - `TESTS.md`: gerapporteerde eerdere tests, onafhankelijk uitgevoerde veilige checks en open acceptatiepunten.
-- [`patches/vrm-timeout-notification.md`](patches/vrm-timeout-notification.md): aangeleverd voorstel voor eenmalige time-outmelding, 7 offline mock-tests geslaagd; niet live toegepast.
+- [`patches/vrm-timeout-notification.md`](patches/vrm-timeout-notification.md): aangeleverd voorstel voor eenmalige time-outmelding, 7 offline mock-tests voor de timeoutmelding geslaagd; aanvullende late-responstests 1/3 geslaagd, requestcorrelatie nog oplossen; niet live toegepast.
 
 ## Overdracht voor volgende AI/codetool
 
