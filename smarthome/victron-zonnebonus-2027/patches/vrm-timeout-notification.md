@@ -2,6 +2,8 @@
 
 **Status: aangeleverd wijzigingsvoorstel, offline gecontroleerd op de historische voorbeeldflow. Niet live toegepast.** De laatste productie-export ontbreekt. Dit document bevat uitsluitend generieke code en geen installatiespecifieke gegevens.
 
+**Update 31 december:** de latere opgeslagen timeoutfix-export is beschikbaar als [uitgeschakeld voorbeeld](../flows/2027-weekplanning-timeoutfix.example.json). Pas onderstaande oude patch niet opnieuw toe op die versie. De verbeterde timeoutcontrole is daarin al aanwezig; de aanvullende [regressietest](../TESTS.md#nieuwe-opgeslagen-exports--31-december-2026) laat zien dat het correlatieprobleem nog niet aantoonbaar is opgelost.
+
 ## Probleem
 
 In Function-node `Bereken KNMI-dag + schrijfpoort` zet een verlopen aanvraag `zpHalted` op true zonder melding; daaropvolgende automatische runs stoppen stil. De voorgestelde wijziging rapporteert de fout eenmalig via uitgang 2 en houdt de foutstop in stand.
