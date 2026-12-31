@@ -1,7 +1,7 @@
 # Victron Dynamic ESS × Zonneplan — Zonnebonus 2027
 
-**Status: concept / overdracht, 30 december 2026. Niet automatisch inschakelen.**
-Dit is een geanonimiseerde technische overdracht van het Smart Home-onderzoek. Geen productie-export, geen live installatieconfiguratie en geen toegangsmiddelen. De historische basis is afzonderlijk bewaard; latere wijzigingen in de live flow zijn niet in die export teruggelezen.
+**Status: geanonimiseerde overdracht, bijgewerkt 31 december 2026. Voorbeelden niet automatisch inschakelen.**
+Dit is een geanonimiseerde technische overdracht van het Smart Home-onderzoek. Geen productie-export, geen live installatieconfiguratie en geen toegangsmiddelen. De historische basis is afzonderlijk bewaard. Een nieuwere opgeslagen weekplanning/timeoutfix-export is toegevoegd; dit blijft een gesaneerd voorbeeld, niet de teruggelezen productieconfiguratie.
 
 ## Doel en afbakening
 
@@ -35,6 +35,16 @@ Rekenvoorbeeld vóór eventuele wettelijke/contractuele correcties:
 
 De oorspronkelijke lineaire dagformule is **niet exact voor negatieve waarden**. Vanaf 2027 vallen beide bonusdelen onder de gezamenlijke limiet van 7.500 kWh per kalenderjaar. Een wettelijke minimumvergoeding per kwartier en de niet-negatieve gemiddelde maandvergoeding zijn niet volledig in een enkele lineaire VRM-formule uit te drukken. Geen claim dat de planner dezelfde bedragen oplevert als de definitieve factuur. Verifieer werkelijke contracttarieven en belasting bij ingebruikname. De officiële bonusinformatie sluit de eigen Zonneplan-batterij uit; toepasselijkheid op andere thuisbatterijen en eventuele energiebelastingcorrectie zijn afzonderlijke, nog te bevestigen onderwerpen. Niet afleiden uit het ontbreken van batterijuitlezing. Voorlopig geen netexport vanuit de batterij forceren.
 
+## Update 31 december 2026
+
+De nieuwste opgeslagen test-export berekent zeven afzonderlijke weekdagen vooruit, met een **afzonderlijke dagindeling voor vandaag en morgen**. De dagformule is uitgebreid tot `(p+fee)+0.05*((p+fee)+abs(p+fee))`, wiskundig gelijk aan 10% extra alleen bij een positieve basis. De oorspronkelijke lineaire formule is dus historisch; de nieuwe formule lost niet de wettelijke minimumvergoeding, factuurcorrecties of het jaarvolume op.
+
+Nieuw: time-outcontrole vóór vroege exits, lokale append-only auditlog, fout- en herstelstatus, lokale HA-webhook voor notificaties en afzonderlijke testtrigger. De nieuwste opgeslagen export heeft de flow in teststand; de oorspronkelijke Work-chat meldt later live-activatie en succesvolle meldingen aan beide ontvangers. Dat is een gerapporteerde status, geen onafhankelijk geverifieerde live-export of praktijktest. De publieke versie blijft volledig uit.
+
+**Belangrijk open punt:** in een onafhankelijke mock op de nieuwste opgeslagen export kan een vertraagd antwoord op een oude VRM-aanvraag na een nieuwe handmatige aanvraag nog een PATCH-uitgang veroorzaken. Vóór productiegebruik moet de actuele flow requestcorrelatie/veilig herstel aantoonbaar afhandelen. Zie [testresultaten](TESTS.md#nieuwe-opgeslagen-exports--31-december-2026).
+
+Een digitale jaarmeter is voorgesteld om totale teruglevering, teruglevering tijdens bonusuren, resterend volume en drempelmeldingen te volgen. Er is nog geen getoetste implementatie: het correcte meetpunt, eenheden, tellerpersistentie, reset uitsluitend van het nieuwe jaarvolume en eventuele leveranciersafwijkingen zijn open. Geen veronderstelde D-Bus- of MQTT-paden.
+
 ## Dagplanning en morgenprijzen
 
 De historische basis bevat alle 365 dagparen uit de KNMI-tabel voor 2027 en kiest voor het gehele weekrooster dezelfde dagindeling. Voor 1 januari geeft deze tabel 08:48–16:39; overlap-afronding naar kwartieren geeft [08:45,16:45), volledige kwartieren [09:00,16:30). Dit betreft een gekozen benadering, niet een bevestiging van de afrekenmethode van Zonneplan.
@@ -54,6 +64,7 @@ Historische flow: inject → bereken dag en schrijfpoort → GET Dynamic ESS-ins
 
 ## Bestanden
 
+- `flows/2027-weekplanning-timeoutfix.example.json`: nieuwste opgeslagen weekplanning plus timeoutfix, 27 nodes en 8 Function-nodes, gesaneerd en uitgeschakeld. Zie de aanvullende regressietest; niet live deployen.
 - `flows/2027-baseline.example.json`: eerste opgeslagen generieke Node-RED-export. De vijf Function-nodes en KNMI-data zijn inhoudelijk behouden. Voor publicatie tab uitgeschakeld, auto-injectie uitgezet, site-ID op 000000, live- en bonusvlag uit gezet en waarschuwingen toegevoegd. Niet de actuele live versie. Oude instructie in commentaar is historisch, niet een activeringsadvies.
 - `home-assistant/notification.example.yaml`: generiek lokaal notificatievoorbeeld met placeholders, twee ontvangers. Niet rechtstreeks deployen zonder lokale waarden en verificatie.
 - `TESTS.md`: gerapporteerde eerdere tests, onafhankelijk uitgevoerde veilige checks en open acceptatiepunten.
